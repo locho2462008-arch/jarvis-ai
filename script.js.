@@ -28,3 +28,27 @@ function greetJarvis() {
     new SpeechSynthesisUtterance("Good day, sir. JARVIS is online.")
   );
 }
+const JARVIS_WORKER_URL = "https://shiny-fire-2ecb.locho2462008.workers.dev/";
+
+async function connectJarvis(message) {
+  try {
+    const response = await fetch(JARVIS_WORKER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Request failed");
+    }
+
+    return data.reply;
+  } catch (error) {
+    console.error("JARVIS error:", error);
+    return "Sorry, I cannot connect right now.";
+  }
+}
