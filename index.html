@@ -194,7 +194,7 @@ function reply(text) {
   speak(text);
 }
 
-function sendMessage() {
+async function sendMessage() {
   const text = input.value.trim();
   if (!text) return;
 
