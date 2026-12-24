@@ -1,0 +1,30 @@
+
+const response = document.getElementById("response");
+const input = document.getElementById("userInput");
+
+function askJarvis() {
+  const question = input.value.trim();
+
+  if (!question) {
+    response.textContent = "Sir, please ask me something.";
+    return;
+  }
+
+  response.textContent = "You said: " + question;
+
+  if ("speechSynthesis" in window) {
+    const speech = new SpeechSynthesisUtterance(
+      "You said " + question
+    );
+    speechSynthesis.speak(speech);
+  }
+
+  input.value = "";
+}
+
+function greetJarvis() {
+  response.textContent = "Good day, sir. JARVIS is online.";
+  speechSynthesis.speak(
+    new SpeechSynthesisUtterance("Good day, sir. JARVIS is online.")
+  );
+}
