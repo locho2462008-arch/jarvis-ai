@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#030914">
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #030914;
+  color: #d9f5ff;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  padding: 22px;
+  text-align: center;
+  border-bottom: 1px solid #123d5a;
+  letter-spacing: 4px;
+  color: #38caff;
+  font-size: 24px;
+  text-shadow: 0 0 15px #00aaff;
+}
+
+.status {
+  text-align: center;
+  color: #54eaff;
+  font-size: 12px;
+  margin-top: 20px;
+  letter-spacing: 3px;
+}
+
+.core {
+  width: 190px;
+  height: 190px;
+  border: 3px solid #18bfff;
+  border-radius: 50%;
+  margin: 55px auto 25px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 0 20px #008cff,
+              inset 0 0 25px #008cff;
+  animation: pulse 2s infinite;
+}
+
+.core span {
+  font-size: 45px;
+  color: #67eaff;
+  text-shadow: 0 0 20px #00cfff;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 40px #00aaff,
+                inset 0 0 40px #0077ff;
+    transform: scale(1.04);
+  }
+}
+
+#messages {
+  margin: 25px 18px;
+  height: 240px;
+  overflow-y: auto;
+  padding: 15px;
+  border: 1px solid #125078;
+  border-radius: 12px;
+  background: #071525;
+}
+
+.message {
+  margin: 12px 0;
+  line-height: 1.5;
+}
+
+.jarvis {
+  color: #42d9ff;
+}
+
+.user {
+  color: #ffffff;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  margin: 15px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #168bc7;
+  background: #071525;
+  color: white;
+  font-size: 15px;
+}
+
+button {
+  border: 1px solid #27bfff;
+  background: #063d63;
+  color: white;
+  border-radius: 10px;
+  padding: 12px 15px;
+  font-size: 16px;
+}
+
+button:active {
+  background: #087bb5;
+}
+
+.mic {
+  display: block;
+  margin: 15px auto;
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  font-size: 28px;
+  box-shadow: 0 0 20px #008cff;
+}
+
+footer {
+  text-align: center;
+  color: #477d9a;
+  padding: 20px;
+  font-size: 11px;
+}
+</style>
+</head>
+
+<body>
+
+<header>J.A.R.V.I.S</header>
+
+<div class="status" id="status">
+SYSTEM ONLINE
+</div>
+
+<div class="core">
+  <span>AI</span>
+</div>
+
+<div id="messages">
+  <div class="message jarvis">
+    JARVIS: Good day, sir. I am online.
+    How may I assist you?
+  </div>
+</div>
+
+<div class="controls">
+  <input id="input" placeholder="Talk to JARVIS...">
+  <button onclick="sendMessage()">➤</button>
+</div>
+
+<button class="mic" onclick="listen()">🎙</button>
+
+<footer>
+  PERSONAL AI ASSISTANT • JARVIS SYSTEM
+</footer>
+
+<script>
+const messages = document.getElementById("messages");
+const input = document.getElementById("input");
+const statusText = document.getElementById("status");
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.rate = 0.95;
+  voice.pitch = 0.9;
+  voice.lang = "en-US";
+
+  speechSynthesis.speak(voice);
+}
+
+function reply(text) {
+  messages.innerHTML +=
+    `<div class="message jarvis">JARVIS: ${text}</div>`;
+
+  messages.scrollTop = messages.scrollHeight;
+  speak(text);
+}
+
+function sendMessage() {
+  const text = input.value.trim();
+  if (!text) return;
+
+  messages.innerHTML +=
+    `<div class="message user">YOU: ${text}</div>`;
+
+  input.value = "";
+
+  const command = text.toLowerCase();
+
+  if (command.includes("hello") ||
+      command.includes("hi")) {
+    reply("Hello, sir. All systems are ready.");
+  }
+  else if (command.includes("your name")) {
+    reply("I am JARVIS, your personal AI assistant.");
+  }
+  else if (command.includes("time")) {
+    reply("The time is " +
+      new Date().toLocaleTimeString());
+  }
+  else if (command.includes("date")) {
+    reply("Today is " +
+      new Date().toDateString());
+  }
+  else if (command.includes("who are you")) {
+    reply("I am JARVIS. Your personal assistant.");
+  }
+  else if (command.includes("thank")) {
+    reply("You're welcome, sir.");
+  }
+  else if (command.includes("help")) {
+    reply("You can ask my name, the time, or today's date.");
+  }
+  else {
+    reply("I heard you, sir. My advanced AI brain is not connected yet.");
+  }
+}
+
+function listen() {
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    reply("Voice recognition is not supported in this browser. Please try Chrome.");
+    return;
+  }
+
+  const recognition = new Recognition();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+
+  statusText.innerText = "LISTENING...";
+
+  recognition.onresult = function(event) {
+    input.value = event.results[0][0].transcript;
+    statusText.innerText = "COMMAND RECEIVED";
+    sendMessage();
+  };
+
+  recognition.onerror = function() {
+    statusText.innerText = "SYSTEM ONLINE";
+    reply("I couldn't hear that clearly, sir.");
+  };
+
+  recognition.onend = function() {
+    statusText.innerText = "SYSTEM ONLINE";
+  };
+
+  recognition.start();
+}
+
+input.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") sendMessage();
+});
+</script><script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.log(error));
+  });
+}
+</script>
+
+</body>
+</html>
