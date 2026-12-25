@@ -258,27 +258,37 @@ function listen() {
 input.addEventListener("keydown", function(event) {
   if (event.key === "Enter") sendMessage();
 });
-</script></script >
+
+async function sendMessage() {
+  const message = input.value.trim();
+  if (!message) return;
+
+  input.value = "";
+
+  const userMessage = document.createElement("div");
+  userMessage.className = "message user";
+  userMessage.textContent = "YOU: " + message;
+  messages.appendChild(userMessage);
+
+  statusText.innerText = "JARVIS THINKING...";
+
+  const answer = await connectJarvis(message);
+
+  reply(answer);
+  statusText.innerText = "SYSTEM ONLINE";
+}
+</script>
+
+<script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js")
       .catch(error => console.log(error));
   });
-}<script>
-async function sendMessage() {
-  const input = document.querySelector("input");
-  const message = input.value.trim();
-
-  if (!message) return;
-
-  input.value = "";
-
-  const reply = await connectJarvis(message);
-
-  alert("JARVIS: " + reply);
 }
-</script>
 </script>
 
 </body>
 </html>
+
+
