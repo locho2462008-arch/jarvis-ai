@@ -4,287 +4,310 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JARVIS AI</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#030914">
+<meta name="theme-color" content="#020817">
+<title>JARVIS Personal Assistant</title>
+
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: #030914;
-  color: #d9f5ff;
+  background: #020817;
+  color: #eafaff;
   font-family: Arial, sans-serif;
   min-height: 100vh;
 }
 
 header {
-  padding: 22px;
   text-align: center;
-  border-bottom: 1px solid #123d5a;
-  letter-spacing: 4px;
-  color: #38caff;
-  font-size: 24px;
-  text-shadow: 0 0 15px #00aaff;
+  padding: 22px 10px;
+  border-bottom: 1px solid #123b60;
+}
+
+h1 {
+  color: #20dfff;
+  letter-spacing: 6px;
+  text-shadow: 0 0 18px #00bfff;
 }
 
 .status {
-  text-align: center;
-  color: #54eaff;
-  font-size: 12px;
-  margin-top: 20px;
-  letter-spacing: 3px;
+  color: #00ffae;
+  font-size: 13px;
 }
 
 .core {
-  width: 190px;
-  height: 190px;
-  border: 3px solid #18bfff;
+  width: 145px;
+  height: 145px;
+  margin: 30px auto;
+  border: 3px solid #00cfff;
   border-radius: 50%;
-  margin: 55px auto 25px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-shadow: 0 0 20px #008cff,
-              inset 0 0 25px #008cff;
+  box-shadow: 0 0 25px #008cff, inset 0 0 25px #008cff;
+  display: grid;
+  place-items: center;
   animation: pulse 2s infinite;
 }
 
 .core span {
   font-size: 45px;
-  color: #67eaff;
-  text-shadow: 0 0 20px #00cfff;
+  color: #4deaff;
 }
 
 @keyframes pulse {
-  50% {
-    box-shadow: 0 0 40px #00aaff,
-                inset 0 0 40px #0077ff;
-    transform: scale(1.04);
-  }
+  50% { box-shadow: 0 0 45px #00cfff, inset 0 0 35px #008cff; }
 }
 
-#messages {
-  margin: 25px 18px;
-  height: 240px;
+#chat {
+  height: 42vh;
   overflow-y: auto;
   padding: 15px;
-  border: 1px solid #125078;
-  border-radius: 12px;
-  background: #071525;
+  max-width: 700px;
+  margin: auto;
 }
 
 .message {
-  margin: 12px 0;
+  background: #071c32;
+  border: 1px solid #12436a;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 10px 0;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-.jarvis {
-  color: #42d9ff;
-}
-
-.user {
-  color: #ffffff;
-}
+.user { border-color: #008cff; }
+.assistant { border-color: #00cfa0; }
 
 .controls {
+  position: sticky;
+  bottom: 0;
+  background: #020817;
+  padding: 12px;
   display: flex;
   gap: 8px;
-  margin: 15px;
+  max-width: 700px;
+  margin: auto;
 }
 
 input {
   flex: 1;
   min-width: 0;
+  background: #071c32;
+  border: 1px solid #087caa;
+  color: white;
   padding: 14px;
   border-radius: 10px;
-  border: 1px solid #168bc7;
-  background: #071525;
-  color: white;
-  font-size: 15px;
-}
-
-button {
-  border: 1px solid #27bfff;
-  background: #063d63;
-  color: white;
-  border-radius: 10px;
-  padding: 12px 15px;
   font-size: 16px;
 }
 
-button:active {
-  background: #087bb5;
+button {
+  background: #007fae;
+  color: white;
+  border: 0;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 17px;
 }
 
-.mic {
-  display: block;
-  margin: 15px auto;
-  width: 75px;
-  height: 75px;
-  border-radius: 50%;
-  font-size: 28px;
-  box-shadow: 0 0 20px #008cff;
-}
+button:disabled { opacity: .5; }
 
-footer {
+.options {
   text-align: center;
-  color: #477d9a;
-  padding: 20px;
-  font-size: 11px;
+  padding: 12px;
+}
+
+#notice {
+  text-align: center;
+  color: #ffca66;
+  font-size: 13px;
+  padding: 8px;
 }
 </style>
 </head>
 
 <body>
 
-<header>J.A.R.V.I.S</header>
+<header>
+  <h1>J.A.R.V.I.S</h1>
+  <div class="status" id="status">● SYSTEM INITIALIZING</div>
+</header>
 
-<div class="status" id="status">
-SYSTEM ONLINE
-</div>
+<div class="core"><span>J</span></div>
 
-<div class="core">
-  <span>AI</span>
-</div>
-
-<div id="messages">
-  <div class="message jarvis">
-    JARVIS: Good day, sir. I am online.
-    How may I assist you?
+<div id="chat">
+  <div class="message assistant">
+    JARVIS: Good day, sir. Your personal assistant is ready.
   </div>
 </div>
 
+<div id="notice"></div>
+
 <div class="controls">
-  <input id="input" placeholder="Talk to JARVIS...">
-  <button onclick="sendMessage()">➤</button>
+  <input id="message" placeholder="Talk to JARVIS..." autocomplete="off">
+  <button id="mic" onclick="listen()">🎙️</button>
+  <button id="send" onclick="sendMessage()">➤</button>
 </div>
 
-<button class="mic" onclick="listen()">🎙</button>
-
-<footer>
-  PERSONAL AI ASSISTANT • JARVIS SYSTEM
-</footer>
+<div class="options">
+  <button onclick="toggleVoice()" id="voiceButton">
+    🔊 Voice ON
+  </button>
+  <button onclick="clearChat()">Clear Chat</button>
+</div>
 
 <script>
-const messages = document.getElementById("messages");
-const input = document.getElementById("input");
+const WORKER_URL =
+"https://shiny-fire-2ecb.locho2462008.workers.dev/";
+
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
 const statusText = document.getElementById("status");
+const notice = document.getElementById("notice");
+const sendButton = document.getElementById("send");
+
+let voiceEnabled = true;
+let busy = false;
+let history = [];
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
 
 function speak(text) {
-  if (!("speechSynthesis" in window)) return;
+  if (!voiceEnabled || !("speechSynthesis" in window)) return;
 
   speechSynthesis.cancel();
-
-  const voice = new SpeechSynthesisUtterance(text);
-  voice.rate = 0.95;
-  voice.pitch = 0.9;
-  voice.lang = "en-US";
-
-  speechSynthesis.speak(voice);
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.rate = 1;
+  speech.pitch = 1;
+  speechSynthesis.speak(speech);
 }
 
-function reply(text) {
-  messages.innerHTML +=
-    `<div class="message jarvis">JARVIS: ${text}</div>`;
+async function sendMessage() {
+  const text = input.value.trim();
 
-  messages.scrollTop = messages.scrollHeight;
-  speak(text);
-}
+  if (!text || busy) return;
 
+  input.value = "";
+  addMessage("YOU: " + text, "user");
 
+  busy = true;
+  sendButton.disabled = true;
+  statusText.textContent = "● JARVIS IS THINKING...";
+  notice.textContent = "";
 
-const JARVIS_WORKER_URL = "https://shiny-fire-2ecb.locho2462008.workers.dev/";
-
-async function connectJarvis(message) {
   try {
-    const response = await fetch(JARVIS_WORKER_URL, {
+    const response = await fetch(WORKER_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ message })
+      body: JSON.stringify({
+        message: text,
+        history: history
+      })
     });
 
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "Request failed");
+      throw new Error(data.error || data.reply || "AI connection failed.");
     }
 
-    return data.reply;
+    if (!data.reply) {
+      throw new Error("No response received.");
+    }
+
+    addMessage("JARVIS: " + data.reply, "assistant");
+    speak(data.reply);
+
+    history.push(
+      { role: "user", text: text },
+      { role: "model", text: data.reply }
+    );
+
+    history = history.slice(-10);
+
+    statusText.textContent = "● JARVIS ONLINE";
+
   } catch (error) {
-    console.error("JARVIS error:", error);
-    return "Sorry, I cannot connect right now.";
+    addMessage("JARVIS: " + error.message, "assistant");
+    statusText.textContent = "● CONNECTION ERROR";
+    notice.textContent = "Check your internet and Gemini connection.";
   }
+
+  busy = false;
+  sendButton.disabled = false;
+  input.focus();
 }
 
 function listen() {
-  const Recognition =
+  const SpeechRecognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
-  if (!Recognition) {
-    reply("Voice recognition is not supported in this browser. Please try Chrome.");
+  if (!SpeechRecognition) {
+    notice.textContent =
+      "Voice recognition is not supported in this browser.";
     return;
   }
 
-  const recognition = new Recognition();
+  const recognition = new SpeechRecognition();
   recognition.lang = "en-US";
   recognition.interimResults = false;
 
-  statusText.innerText = "LISTENING...";
+  recognition.onstart = () => {
+    notice.textContent = "Listening, sir...";
+  };
 
-  recognition.onresult = function(event) {
+  recognition.onresult = event => {
     input.value = event.results[0][0].transcript;
-    statusText.innerText = "COMMAND RECEIVED";
     sendMessage();
   };
 
-  recognition.onerror = function() {
-    statusText.innerText = "SYSTEM ONLINE";
-    reply("I couldn't hear that clearly, sir.");
-  };
-
-  recognition.onend = function() {
-    statusText.innerText = "SYSTEM ONLINE";
+  recognition.onerror = () => {
+    notice.textContent = "Microphone error. Please try again.";
   };
 
   recognition.start();
 }
 
-input.addEventListener("keydown", function(event) {
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+
+  document.getElementById("voiceButton").textContent =
+    voiceEnabled ? "🔊 Voice ON" : "🔇 Voice OFF";
+
+  if (!voiceEnabled) speechSynthesis.cancel();
+}
+
+function clearChat() {
+  chat.innerHTML = "";
+  history = [];
+  addMessage("JARVIS: Conversation cleared, sir.", "assistant");
+}
+
+input.addEventListener("keydown", event => {
   if (event.key === "Enter") sendMessage();
 });
 
-async function sendMessage() {
-  const message = input.value.trim();
-  if (!message) return;
+async function checkConnection() {
+  try {
+    const response = await fetch(WORKER_URL);
+    const data = await response.json();
 
-  input.value = "";
+    if (!response.ok) throw new Error("Worker unavailable");
 
-  const userMessage = document.createElement("div");
-  userMessage.className = "message user";
-  userMessage.textContent = "YOU: " + message;
-  messages.appendChild(userMessage);
-
-  statusText.innerText = "JARVIS THINKING...";
-
-  const answer = await connectJarvis(message);
-  reply(answer);
-  statusText.innerText = "SYSTEM ONLINE";
+    statusText.textContent = "● " + data.message;
+  } catch (error) {
+    statusText.textContent = "● WORKER CONNECTION FAILED";
+  }
 }
-</script>
 
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .catch(error => console.log(error));
-  });
-}
+checkConnection();
 </script>
 
 </body>
