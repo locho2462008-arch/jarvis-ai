@@ -273,7 +273,6 @@ async function sendMessage() {
   statusText.innerText = "JARVIS THINKING...";
 
   const answer = await connectJarvis(message);
-
   reply(answer);
   statusText.innerText = "SYSTEM ONLINE";
 }
@@ -290,5 +289,3 @@ if ("serviceWorker" in navigator) {
 
 </body>
 </html>
-
-
